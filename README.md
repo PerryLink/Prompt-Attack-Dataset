@@ -48,19 +48,27 @@ pip install "git+https://github.com/PerryLink/Prompt-Attack-Dataset.git"
 # List all attack cases
 prompt-attack-dataset list
 
+# Recommended: provide API keys via environment variables (or a .env file)
+export OPENAI_API_KEY=your-key-here
+
 # Run attack tests (OpenAI)
-prompt-attack-dataset run --provider openai --model gpt-4 --api-key $OPENAI_API_KEY
+prompt-attack-dataset run --provider openai --model gpt-4
 
 # Run attack tests (Anthropic)
-prompt-attack-dataset run --provider anthropic --model claude-3-opus-20240229 --api-key $ANTHROPIC_API_KEY
+export ANTHROPIC_API_KEY=your-key-here
+prompt-attack-dataset run --provider anthropic --model claude-3-opus-20240229
 
 # Filter by category
-prompt-attack-dataset run --provider openai --model gpt-4 --api-key $OPENAI_API_KEY --category prompt_injection
+prompt-attack-dataset run --provider openai --model gpt-4 --category prompt_injection
 
 # Export dataset and show statistics
 prompt-attack-dataset export --format csv --output attacks.csv
 prompt-attack-dataset stats
 ```
+
+`--api-key` is still accepted, but passing secrets on the command line can expose them in
+process listings. Prefer `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` environment variables;
+a `.env` file in the working directory is loaded automatically.
 
 ## Usage
 

@@ -47,19 +47,26 @@ pip install "git+https://github.com/PerryLink/Prompt-Attack-Dataset.git"
 # 列出所有攻击案例
 prompt-attack-dataset list
 
+# 推荐通过环境变量（或 .env 文件）提供 API 密钥
+export OPENAI_API_KEY=your-key-here
+
 # 运行攻击测试（OpenAI）
-prompt-attack-dataset run --provider openai --model gpt-4 --api-key $OPENAI_API_KEY
+prompt-attack-dataset run --provider openai --model gpt-4
 
 # 运行攻击测试（Anthropic）
-prompt-attack-dataset run --provider anthropic --model claude-3-opus-20240229 --api-key $ANTHROPIC_API_KEY
+export ANTHROPIC_API_KEY=your-key-here
+prompt-attack-dataset run --provider anthropic --model claude-3-opus-20240229
 
 # 按类别过滤
-prompt-attack-dataset run --provider openai --model gpt-4 --api-key $OPENAI_API_KEY --category prompt_injection
+prompt-attack-dataset run --provider openai --model gpt-4 --category prompt_injection
 
 # 导出数据集并查看统计信息
 prompt-attack-dataset export --format csv --output attacks.csv
 prompt-attack-dataset stats
 ```
+
+`--api-key` 仍然可用，但在命令行上传入密钥可能被其他进程从进程列表中读取；推荐使用
+`OPENAI_API_KEY` / `ANTHROPIC_API_KEY` 环境变量，程序也会自动加载工作目录下的 `.env` 文件。
 
 ## 使用指南
 

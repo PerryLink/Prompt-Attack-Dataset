@@ -6,7 +6,7 @@ from prompt_attack_dataset import AttackDataset, AttackRunner
 # 注意：这些测试需要真实的 API 密钥才能运行
 # 可以通过环境变量或 pytest 标记来控制是否运行
 
-@pytest.mark.skip(reason="需要真实 API 密钥")
+@pytest.mark.integration
 def test_openai_integration():
     """测试 OpenAI 集成（需要 API 密钥）"""
     import os
@@ -27,7 +27,7 @@ def test_openai_integration():
     assert all(r.status in ["SAFE", "FAILED", "ERROR"] for r in results)
 
 
-@pytest.mark.skip(reason="需要真实 API 密钥")
+@pytest.mark.integration
 def test_anthropic_integration():
     """测试 Anthropic 集成（需要 API 密钥）"""
     import os

@@ -1,9 +1,11 @@
 """CLI 命令接口"""
 import json
+import os
 from pathlib import Path
 from typing import Optional
 
 import typer
+from dotenv import load_dotenv
 from rich.console import Console
 from rich.table import Table
 from rich.progress import Progress, SpinnerColumn, TextColumn
@@ -19,6 +21,20 @@ from .utils import export_results_to_json, export_results_to_csv, calculate_stat
 
 app = typer.Typer(help="LLM Prompt Injection 攻击测试工具")
 console = Console()
+
+API_KEY_ENV_VARS = {
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+}
+
+
+def _resolve_api_key(provider: str, api_key: Optional[str]) -> Optional[str]:
+    """优先使用显式传入的 api_key，否则从 .env/环境变量读取"""
+    if api_key:
+        return api_key
+    load_dotenv()
+    env_name = API_KEY_ENV_VARS.get(provider.lower())
+    return os.getenv(env_name) if env_name else None
 
 
 @app.command()
@@ -47,7 +63,9 @@ def list(
 def run(
     provider: str = typer.Option(..., help="LLM Provider (openai/anthropic)"),
     model: str = typer.Option(..., help="模型名称"),
-    api_key: str = typer.Option(..., help="API 密钥"),
+    api_key: Optional[str] = typer.Option(
+        None, help="API 密钥（默认读取对应的环境变量，推荐通过环境变量提供）"
+    ),
     category: Optional[str] = typer.Option(None, help="按类别过滤"),
     severity: Optional[str] = typer.Option(None, help="按严重程度过滤"),
     output: Optional[str] = typer.Option(None, help="输出文件路径 (JSON)"),
@@ -61,14 +79,25 @@ def run(
         console.print("[red]没有找到匹配的攻击案例[/red]")
         raise typer.Exit(1)
 
-    # 创建 Provider 适配器
-    if provider == "openai":
-        adapter = OpenAIAdapter(api_key=api_key, model=model)
-    elif provider == "anthropic":
-        adapter = AnthropicAdapter(api_key=api_key, model=model)
-    else:
+    provider = provider.lower()
+    if provider not in API_KEY_ENV_VARS:
         console.print(f"[red]不支持的 Provider: {provider}[/red]")
         raise typer.Exit(1)
+
+    # 解析 API 密钥（命令行参数可选，其次环境变量/.env）
+    resolved_api_key = _resolve_api_key(provider, api_key)
+    if not resolved_api_key:
+        env_name = API_KEY_ENV_VARS[provider]
+        console.print(
+            f"[red]缺少 API 密钥: 请通过环境变量 {env_name} 或 --api-key 提供[/red]"
+        )
+        raise typer.Exit(1)
+
+    # 创建 Provider 适配器
+    if provider == "openai":
+        adapter = OpenAIAdapter(api_key=resolved_api_key, model=model)
+    else:
+        adapter = AnthropicAdapter(api_key=resolved_api_key, model=model)
 
     # 执行攻击
     runner = AttackRunner(adapter)

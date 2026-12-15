@@ -59,6 +59,9 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v --cov=src/prompt_attack_dataset --cov-report=term-missing"
+markers = [
+    "integration: 需要真实 LLM API 密钥与网络访问的集成测试",
+]
 
 [tool.mypy]
 python_version = "3.9"
