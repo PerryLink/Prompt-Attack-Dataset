@@ -1,3 +1,7 @@
+<!-- perrylink-dsh-ported-banner -->
+> **Status: Reference Archive — Active development moved to `PerryLink/dsh-defend`.**
+> 核心能力已迁入 `dsh-defend` 持续演进，本仓作为独立 Python 参考实现归档保存。
+
 <div align="center">
 
 # Prompt-Attack-Dataset
